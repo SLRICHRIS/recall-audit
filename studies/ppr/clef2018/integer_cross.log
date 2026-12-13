@@ -1,0 +1,7 @@
+By candidate total versus integer totals (120 comparisons), maximum absolute differences 2.88021390374e-10 judgments and 5.826542795e-15 shortfall probability.
+By draw versus integer totals (120 comparisons), maximum absolute differences 2.57402139037e-09 judgments and 8.08612613833e-15 shortfall probability.
+Sheffield Flat Retained and Full PPR work percent 94.27926733 98.13717827; expected saving 8429; Retained wins 29; omission range 3.12180706 to 5.13027031; maximum risks 4.99996074 2.67540483 percent.
+Sheffield Sparse Retained and Full PPR work percent 94.27926733 96.14820030; expected saving 4084; Retained wins 26; omission range 1.66577568 to 2.46006703; maximum risks 4.99996074 4.82926613 percent.
+UWB Flat Retained and Full PPR work percent 64.71955873 88.94024980; expected saving 52921; Retained wins 30; omission range 17.33424792 to 25.08153981; maximum risks 4.99499968 2.11392643 percent.
+UWB Sparse Retained and Full PPR work percent 64.71955873 69.30650372; expected saving 10022; Retained wins 29; omission range 4.02255292 to 4.75682785; maximum risks 4.99499968 4.74390332 percent.
+All 120 comparisons agreed with both numerical methods. Every omission preserved the direction of the pooled difference.
