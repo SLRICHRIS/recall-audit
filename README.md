@@ -1,27 +1,63 @@
 # How Many Abstracts Should Reviewers Read to Reach 95 Percent Recall?
 
-A reviewer screens part of a ranked list, shuffles the unread abstracts once and checks whether to stop after each decision. **Current** uses the latest check. **Retained** remembers the match totals ruled out at earlier checks.
+[Download the reproducibility archive](Recall_Audit_Reproducibility.zip?raw=true) · [Read the technical supplement](Technical_Supplement.pdf) · [Check file hashes](SHA256SUMS.txt)
 
-## Files
+A team reviewing dementia research has read the first 1,050 of 10,507 ranked abstracts. Of those, 45 qualify for full reading. **Can the team stop with 9,457 abstracts still unread?**
 
-- [Reproducibility archive](Recall_Audit_Reproducibility.zip) contains the Python implementations, derived data, protocols, table inputs, verification scripts and the supplement. Open the file and choose **Download raw file**.
-- [Technical supplement](Technical_Supplement.pdf) contains the proofs, comparison methods and replication instructions for Supplements A–I.
-- [SHA-256 checksums](SHA256SUMS.txt) cover both downloads.
+Each qualifying paper is a *match*. **Recall** is the fraction of all matches the team has found. If two unread papers qualify, the team has found 45 out of 47 (95.74%). If three qualify, it has found only 45 out of 48 (93.75%).
 
-## Run the offline checks
+The team cannot tell from the shortlist alone. Random checks of the unread abstracts help it decide when to stop.
 
-Extract the archive and open a terminal in the extracted folder. Use CPython 3.12 with assertions enabled. The following commands use the standard library and require no network connection.
+## Try the dementia example
+
+Extract `Recall_Audit_Reproducibility.zip`. Open a terminal in the folder **containing** `IEEE_Submission`. These commands run offline with CPython 3.12 and its standard library.
 
 ```sh
 cd IEEE_Submission
+python -IB scripts/retained.py
+```
+
+Look for the review ID `CD008782` and the ranking name `AL30` in the output.
+
+```text
+PASS. CD008782, AL30 at 10%: 5,973 checks, 7,023 judgments in total.
+```
+
+In this replay, 5,973 random checks found no further matches. Adding these checks to the first 1,050 decisions gives 7,023 abstracts screened and **3,484 left unread**. The archived decisions confirm that the team found all 45 matches.
+
+## How the rules work
+
+Reviewers shuffle the unread abstracts once. After each decision, they test whether too many matches could still be missing. **Current** uses all decisions so far to run the latest test. **Retained** also remembers which match totals earlier tests ruled out.
+
+For a fixed list, verifiable decisions and a uniform shuffle, each rule limits the chance of stopping below 95% recall to 5% across all checks in one review. If a required decision cannot be verified, the audit withholds certification.
+
+The example uses a 10% first pass. For a new review, the paper recommends reading the first 25% in rank order, rounding down, then using Retained. Neither rule needs a separate sample before screening.
+
+## Compare the results
+
+From `IEEE_Submission`, compare Retained with Target-59. That method samples at random until it finds 59 matches or exhausts the list. If it finds 59, it follows the ranking until it reaches all 59 sampled matches.
+
+```sh
+python -IB scripts/quarter.py
+```
+
+Each abstract screened counts as one judgment per review. The output shows the expected percentage of entries screened, including the first pass. A positive `saved_pp` means Retained saved work, measured in percentage points.
+
+The CLEF 2017 and 2018 collections each contain 30 medical reviews. After a 25% first pass, Retained required fewer expected judgments overall than Target-59 on five of six rankings. On Sheffield 2018, it required 0.82 percentage points more.
+
+## Verify the archive
+
+Run these commands from `IEEE_Submission` before editing any files. Allow several minutes.
+
+```sh
 python -IBu scripts/verify_release.py --full
 python -IBu scripts/validate_studies.py
 ```
 
-The first command checks both internal file manifests, rebuilds the table entries and checks the original analyses. The second runs the additional studies. The README inside the archive gives commands for the later review collections, optional model refits and retrieval from public sources.
+The first checks both file manifests, the four main tables and the original analyses. The second runs 16 additional checks. For the separate CLEF 2018 and drug review calculations, follow **Replay the later reviews** in the extracted `README.md`.
 
-## Reading the results
+## Scope of the evidence
 
-For the dementia example, run `python -IB scripts/application_cases.py`. For the comparison after screening the first quarter, run `python -IB scripts/quarter.py`. The results are based on archived decisions. They measure screening workload in judgments. They do not measure reading time or clinical outcomes.
+The CLEF 2018 comparison and the analysis of final inclusion in 15 drug reviews followed local plans without public preregistration. The analysis of abstract screening in those same drug reviews was exploratory.
 
-The study plans for the later collections have local time records. They were not publicly preregistered. The AI log analysis concerns recorded writes. It does not validate a provider invoice.
+The study measured screening decisions. It did not measure reading time or clinical outcomes. The separate AI log analysis concerns recorded writes and cannot verify a provider invoice.
